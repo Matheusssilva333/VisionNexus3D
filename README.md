@@ -1,1 +1,0 @@
-# VisionNexus3D

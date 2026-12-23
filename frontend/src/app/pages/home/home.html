@@ -1,0 +1,401 @@
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-kicker">
+          <span>Fabricação Independente</span>
+          <span>·</span>
+          <strong>Rafael Nascimento</strong>
+          <span>·</span>
+          <span>Brasília – DF</span>
+        </div>
+
+        <h1 class="hero-title">
+          Precisão em cada camada. Feito para <span>Brasília.</span>
+        </h1>
+
+        <p class="hero-lead">
+          A <strong>Vision Nexus 3D</strong> é um ateliê autoral de manufatura aditiva FDM CoreXY e Resina SLA 8K.
+          Peças decorativas, maquetes modernistas, organizadores e protótipos de engenharia — produzidos e entregues
+          <strong>exclusivamente no Distrito Federal</strong>.
+        </p>
+
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary btn-lg" (click)="scrollToCatalog()">
+            Explorar Catálogo
+          </button>
+          <a routerLink="/sob-medida" class="btn btn-secondary btn-lg">
+            Encomendar Sob Medida
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div>
+            <div class="hero-stat-val">±0.1 mm</div>
+            <div class="hero-stat-label">Tolerância dimensional</div>
+          </div>
+          <div>
+            <div class="hero-stat-val">0.035 mm</div>
+            <div class="hero-stat-label">Resolução SLA 8K</div>
+          </div>
+          <div>
+            <div class="hero-stat-val">Somente DF</div>
+            <div class="hero-stat-label">Entrega direta ou retirada</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-media">
+        <img
+          src="/images/hero-atelier.jpg"
+          alt="Impressora CoreXY da Vision Nexus 3D imprimindo luminária paramétrica em Brasília"
+        />
+        <div class="hero-media-scrim"></div>
+        <div class="hero-chip">
+          <div>
+            <div class="hero-chip-title">Ateliê Vision Nexus 3D</div>
+            <div class="hero-chip-meta">CoreXY FDM · SLA 8K · Asa Norte, Brasília</div>
+          </div>
+          <span class="badge badge-accent">Sob Demanda</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GUARANTEE STRIP -->
+<section class="guarantee-strip">
+  <div class="container">
+    <div class="guarantee-grid">
+      <div class="guarantee-item">
+        <div class="guarantee-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="guarantee-title">Exclusivo Brasília – DF</div>
+          <div class="guarantee-sub">CEPs 70000 a 73699 validados</div>
+        </div>
+      </div>
+
+      <div class="guarantee-item">
+        <div class="guarantee-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="guarantee-title">Polímeros de Engenharia</div>
+          <div class="guarantee-sub">PLA+, PETG, ABS, TPU e Resina</div>
+        </div>
+      </div>
+
+      <div class="guarantee-item">
+        <div class="guarantee-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="guarantee-title">Direto com o Fabricante</div>
+          <div class="guarantee-sub">Produção por Rafael Nascimento</div>
+        </div>
+      </div>
+
+      <div class="guarantee-item">
+        <div class="guarantee-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="guarantee-title">Retirada ou Entrega DF</div>
+          <div class="guarantee-sub">Asa Norte grátis ou motoboy</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATALOG -->
+<section class="section" id="catalogo">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">Catálogo Autoral · {{ activeCount() }} peças</div>
+        <h2 class="section-title">Produção Sob Demanda</h2>
+        <p class="section-sub">
+          Cada item é impresso após confirmação do pedido com controle de temperatura, calibração de fluxo e inspeção manual.
+        </p>
+      </div>
+      <a routerLink="/rastrear" class="btn btn-ghost btn-sm">
+        Rastrear Encomenda
+      </a>
+    </div>
+
+    <!-- Filter bar -->
+    <div class="filter-bar">
+      <div class="chip-row">
+        <button
+          type="button"
+          class="filter-chip"
+          [class.active]="selectedCategory() === 'Todos'"
+          (click)="setCategory('Todos')"
+        >
+          Todos
+        </button>
+        @for (cat of categories(); track cat) {
+          <button
+            type="button"
+            class="filter-chip"
+            [class.active]="selectedCategory() === cat"
+            (click)="setCategory(cat)"
+          >
+            {{ cat }}
+          </button>
+        }
+      </div>
+
+      <div class="filter-controls">
+        <input
+          type="search"
+          class="input"
+          style="width: 210px; padding: 8px 12px; font-size: 0.85rem;"
+          placeholder="Buscar peça ou material..."
+          [ngModel]="searchQuery()"
+          (ngModelChange)="onSearchChange($event)"
+        />
+        <select
+          class="select"
+          style="width: 150px; padding: 8px 10px; font-size: 0.85rem;"
+          [ngModel]="selectedMaterial()"
+          (ngModelChange)="setMaterial($event)"
+        >
+          <option value="Todos">Todos materiais</option>
+          @for (mat of materials(); track mat) {
+            <option [value]="mat">{{ mat }}</option>
+          }
+        </select>
+        <select
+          class="select"
+          style="width: 155px; padding: 8px 10px; font-size: 0.85rem;"
+          [ngModel]="sortBy()"
+          (ngModelChange)="onSortChange($event)"
+        >
+          <option value="featured">Destaques</option>
+          <option value="price_asc">Menor preço</option>
+          <option value="price_desc">Maior preço</option>
+          <option value="newest">Mais recentes</option>
+        </select>
+      </div>
+    </div>
+
+    @if (error()) {
+      <div class="alert alert-error">
+        <span>{{ error() }}</span>
+      </div>
+    } @else if (loading()) {
+      <div class="panel" style="text-align: center; padding: 48px;">
+        <p class="mono" style="color: var(--text-muted);">Carregando catálogo da API Flask...</p>
+      </div>
+    } @else if (products().length === 0) {
+      <div class="panel" style="text-align: center; padding: 48px;">
+        <h3 style="margin-bottom: 8px;">Nenhuma peça encontrada</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 18px;">
+          Ajuste os filtros ou solicite a fabricação de um modelo exclusivo sob medida.
+        </p>
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="resetFilters()">Limpar Filtros</button>
+          <a routerLink="/sob-medida" class="btn btn-primary btn-sm">Encomendar Sob Medida</a>
+        </div>
+      </div>
+    } @else {
+      <div class="product-grid">
+        @for (product of products(); track product.id) {
+          <article class="product-card" (click)="openProduct(product)" style="cursor: pointer;">
+            <div class="product-thumb">
+              <img [src]="product.image_url" [alt]="product.name" loading="lazy" />
+              <div class="product-thumb-badges">
+                <span class="badge badge-cyan">{{ product.material }}</span>
+                @if (product.featured) {
+                  <span class="badge badge-accent">Destaque</span>
+                }
+              </div>
+            </div>
+
+            <div class="product-body">
+              <div class="product-cat">{{ product.category }} · {{ product.tech }}</div>
+              <h3 class="product-title">{{ product.name }}</h3>
+              <p class="product-desc">{{ product.short_desc }}</p>
+
+              <div class="product-specs">
+                <span>Camada {{ product.layer_height }}</span>
+                <span>·</span>
+                <span>{{ product.weight_g }} g</span>
+                <span>·</span>
+                <span>{{ product.lead_time_days }}d prod.</span>
+              </div>
+
+              <div class="swatch-row" (click)="$event.stopPropagation()">
+                @for (color of product.colors; track color.name) {
+                  <button
+                    type="button"
+                    class="swatch"
+                    [class.active]="getSelectedColor(product).name === color.name"
+                    [style.background]="color.hex"
+                    [title]="color.name"
+                    (click)="selectColor(product.id, color, $event)"
+                  ></button>
+                }
+                <span style="font-size: 0.74rem; color: var(--text-muted); margin-left: 4px;">
+                  {{ getSelectedColor(product).name }}
+                </span>
+              </div>
+
+              <div class="product-footer">
+                <div class="price-block">
+                  @if (product.compare_at_price) {
+                    <span class="price-old">{{ product.compare_at_price | currency:'BRL':'symbol':'1.2-2' }}</span>
+                  }
+                  <span class="price-now">{{ product.price | currency:'BRL':'symbol':'1.2-2' }}</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  (click)="addToCart(product, 1, $event)"
+                >
+                  Adicionar
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<!-- CUSTOM ORDER BANNER -->
+<section class="section" style="padding-top: 12px;">
+  <div class="container">
+    <div class="panel-elevated" style="display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: 28px; align-items: center;">
+      <div>
+        <div class="section-eyebrow">Projeto Exclusivo · Arquivo STL / OBJ / 3MF</div>
+        <h2 class="section-title" style="margin-bottom: 10px;">Tem uma peça específica ou protótipo?</h2>
+        <p style="color: var(--text-secondary); max-width: 58ch; margin-bottom: 18px;">
+          Envie as dimensões, escolha o polímero técnico (PLA+, PETG, ABS, TPU ou Resina SLA 8K) e receba uma estimativa
+          instantânea calculada pelo sistema da Vision Nexus 3D — com validação técnica direta de Rafael Nascimento em Brasília.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <a routerLink="/sob-medida" class="btn btn-primary">Simular Orçamento Sob Medida</a>
+          <a routerLink="/sobre" class="btn btn-secondary">Conhecer o Ateliê</a>
+        </div>
+      </div>
+      <div class="panel" style="background: var(--surface-inset);">
+        <div class="mono" style="font-size: 0.72rem; color: var(--accent); margin-bottom: 8px;">ÁREA DE ATENDIMENTO</div>
+        <div style="font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; margin-bottom: 8px;">
+          Brasília – DF Somente
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 12px;">
+          Plano Piloto, Sudoeste, Noroeste, Lago Sul, Lago Norte, Guará, Águas Claras, Taguatinga, Sobradinho, Gama e demais RAs.
+        </p>
+        <span class="badge badge-green">Retirada Grátis · Asa Norte</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT DETAIL MODAL -->
+@if (activeProduct(); as p) {
+  <div class="modal-backdrop" (click)="closeProduct()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <button type="button" class="modal-close" (click)="closeProduct()" aria-label="Fechar">×</button>
+      <div class="modal-grid">
+        <div class="modal-media">
+          <img [src]="p.image_url" [alt]="p.name" />
+        </div>
+        <div class="modal-content">
+          <div>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+              <span class="badge badge-cyan">{{ p.material }}</span>
+              <span class="badge">{{ p.tech }}</span>
+              <span class="badge badge-accent">{{ p.category }}</span>
+            </div>
+            <h2 style="font-size: 1.55rem; margin-bottom: 8px;">{{ p.name }}</h2>
+            <p style="color: var(--text-secondary); font-size: 0.92rem; line-height: 1.55;">
+              {{ p.full_desc }}
+            </p>
+          </div>
+
+          <div class="spec-table">
+            <div>
+              <div class="spec-cell-label">Dimensões</div>
+              <div class="spec-cell-val mono">{{ p.dimensions }}</div>
+            </div>
+            <div>
+              <div class="spec-cell-label">Peso Aproximado</div>
+              <div class="spec-cell-val mono">{{ p.weight_g }} g</div>
+            </div>
+            <div>
+              <div class="spec-cell-label">Altura de Camada</div>
+              <div class="spec-cell-val mono">{{ p.layer_height }}</div>
+            </div>
+            <div>
+              <div class="spec-cell-label">Preenchimento</div>
+              <div class="spec-cell-val">{{ p.infill }}</div>
+            </div>
+            <div>
+              <div class="spec-cell-label">Prazo de Produção</div>
+              <div class="spec-cell-val">{{ p.lead_time_days }} dias úteis</div>
+            </div>
+            <div>
+              <div class="spec-cell-label">Cobertura</div>
+              <div class="spec-cell-val" style="color: #ffb18f;">Brasília – DF</div>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 8px;">
+              Acabamento / Filamento: <strong style="color: var(--text);">{{ getSelectedColor(p).name }}</strong>
+            </div>
+            <div class="swatch-row">
+              @for (color of p.colors; track color.name) {
+                <button
+                  type="button"
+                  class="swatch"
+                  style="width: 24px; height: 24px;"
+                  [class.active]="getSelectedColor(p).name === color.name"
+                  [style.background]="color.hex"
+                  [title]="color.name"
+                  (click)="selectColor(p.id, color)"
+                ></button>
+              }
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 10px; border-top: 1px solid var(--border);">
+            <div>
+              @if (p.compare_at_price) {
+                <div class="price-old">{{ p.compare_at_price | currency:'BRL':'symbol':'1.2-2' }}</div>
+              }
+              <div class="price-now" style="font-size: 1.45rem;">{{ p.price * modalQty() | currency:'BRL':'symbol':'1.2-2' }}</div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div class="qty-control">
+                <button type="button" (click)="stepModalQty(-1)">−</button>
+                <span>{{ modalQty() }}</span>
+                <button type="button" (click)="stepModalQty(1)">+</button>
+              </div>
+              <button type="button" class="btn btn-primary" (click)="addFromModal()">
+                Adicionar ao Carrinho
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+}

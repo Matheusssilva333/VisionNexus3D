@@ -1,0 +1,162 @@
+<section class="section">
+  <div class="container">
+    @if (!overview()) {
+      <div class="panel-elevated" style="max-width: 440px; margin: 40px auto;">
+        <div class="section-eyebrow">Área Restrita · Rafael Nascimento</div>
+        <h1 class="section-title" style="font-size: 1.6rem; margin-bottom: 10px;">Painel do Fabricante</h1>
+        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 20px;">
+          Gerencie a fila de impressão, pedidos confirmados e orçamentos sob medida em Brasília.
+        </p>
+
+        <form style="display: flex; flex-direction: column; gap: 12px;" (ngSubmit)="login()">
+          <div class="field">
+            <label for="adminPin">PIN de acesso do ateliê</label>
+            <input id="adminPin" type="password" class="input mono" name="pin" [(ngModel)]="pin" placeholder="Digite o PIN" required />
+          </div>
+          @if (error()) {
+            <div class="alert alert-error">{{ error() }}</div>
+          }
+          <button type="submit" class="btn btn-primary" [disabled]="loading()">
+            {{ loading() ? 'Validando...' : 'Entrar no Painel' }}
+          </button>
+          <p class="mono" style="font-size: 0.72rem; color: var(--text-muted); text-align: center;">
+            PIN padrão de ambiente local: nexus2026
+          </p>
+        </form>
+      </div>
+    } @else if (overview(); as data) {
+      <div class="section-header">
+        <div>
+          <div class="section-eyebrow">Vision Nexus 3D · Gestão de Fila</div>
+          <h1 class="section-title">Console de Rafael Nascimento</h1>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button type="button" class="btn btn-secondary btn-sm" (click)="refresh()">Atualizar</button>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="logout()">Sair</button>
+        </div>
+      </div>
+
+      <div class="guarantee-grid" style="margin-bottom: 24px;">
+        <div class="panel">
+          <div class="mono" style="font-size: 0.72rem; color: var(--text-muted);">RECEITA TOTAL</div>
+          <div class="mono" style="font-size: 1.55rem; font-weight: 700; color: var(--accent);">
+            {{ data.stats.total_revenue | currency:'BRL':'symbol':'1.2-2' }}
+          </div>
+        </div>
+        <div class="panel">
+          <div class="mono" style="font-size: 0.72rem; color: var(--text-muted);">PEDIDOS ATIVOS</div>
+          <div class="mono" style="font-size: 1.55rem; font-weight: 700;">{{ data.stats.active_orders }}</div>
+        </div>
+        <div class="panel">
+          <div class="mono" style="font-size: 0.72rem; color: var(--text-muted);">TOTAL DE PEDIDOS</div>
+          <div class="mono" style="font-size: 1.55rem; font-weight: 700;">{{ data.stats.total_orders }}</div>
+        </div>
+        <div class="panel">
+          <div class="mono" style="font-size: 0.72rem; color: var(--text-muted);">ORÇAMENTOS SOB MEDIDA</div>
+          <div class="mono" style="font-size: 1.55rem; font-weight: 700;">{{ data.stats.total_quotes }}</div>
+        </div>
+      </div>
+
+      <div class="chip-row" style="margin-bottom: 18px;">
+        <button type="button" class="filter-chip" [class.active]="tab() === 'orders'" (click)="tab.set('orders')">
+          Pedidos ({{ data.orders.length }})
+        </button>
+        <button type="button" class="filter-chip" [class.active]="tab() === 'quotes'" (click)="tab.set('quotes')">
+          Orçamentos Sob Medida ({{ data.quotes.length }})
+        </button>
+      </div>
+
+      @if (tab() === 'orders') {
+        <div class="panel table-wrap">
+          <table class="vn-table">
+            <thead>
+              <tr>
+                <th>Código</th>
+                <th>Cliente / DF</th>
+                <th>Itens</th>
+                <th>Total</th>
+                <th>Status de Produção</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (o of data.orders; track o.id) {
+                <tr>
+                  <td class="mono" style="color: var(--accent); font-weight: 600;">
+                    {{ o.order_code }}
+                    <div style="font-size: 0.72rem; color: var(--text-muted);">{{ o.created_at | date:'dd/MM HH:mm' }}</div>
+                  </td>
+                  <td>
+                    <strong>{{ o.customer_name }}</strong>
+                    <div style="font-size: 0.78rem; color: var(--text-secondary);">{{ o.region_name }} · {{ o.cep }}</div>
+                    <div style="font-size: 0.76rem; color: var(--text-muted);">{{ o.customer_phone }}</div>
+                  </td>
+                  <td>
+                    @for (item of o.items; track item.product_id + '-' + item.color) {
+                      <div style="font-size: 0.82rem;">{{ item.quantity }}× {{ item.name }} ({{ item.color }})</div>
+                    }
+                  </td>
+                  <td class="mono">{{ o.total | currency:'BRL':'symbol':'1.2-2' }}</td>
+                  <td>
+                    <select class="select" style="min-width: 190px; padding: 7px 10px; font-size: 0.82rem;" [ngModel]="o.status" (ngModelChange)="changeOrderStatus(o.order_code, $event)">
+                      @for (s of data.statuses; track s) {
+                        <option [value]="s">{{ s }}</option>
+                      }
+                    </select>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <div class="panel table-wrap">
+          @if (data.quotes.length === 0) {
+            <p style="color: var(--text-muted); padding: 16px;">Nenhum orçamento sob medida registrado ainda.</p>
+          } @else {
+            <table class="vn-table">
+              <thead>
+                <tr>
+                  <th>Protocolo</th>
+                  <th>Projeto / Especificação</th>
+                  <th>Cliente / DF</th>
+                  <th>Estimativa</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (q of data.quotes; track q.id) {
+                  <tr>
+                    <td class="mono" style="color: var(--cyan); font-weight: 600;">{{ q.quote_code }}</td>
+                    <td>
+                      <strong>{{ q.project_title }}</strong>
+                      <div style="font-size: 0.78rem; color: var(--text-secondary);">{{ q.material }} · {{ q.color_name }} · {{ q.dim_x }}×{{ q.dim_y }}×{{ q.dim_z }}mm · {{ q.quantity }}un.</div>
+                      @if (q.file_name) {
+                        <span class="badge" style="margin-top: 4px;">{{ q.file_name }}</span>
+                      }
+                    </td>
+                    <td>
+                      <strong>{{ q.customer_name }}</strong>
+                      <div style="font-size: 0.78rem; color: var(--text-secondary);">{{ q.region_name }}</div>
+                      <div style="font-size: 0.76rem; color: var(--text-muted);">{{ q.customer_phone }}</div>
+                    </td>
+                    <td class="mono">
+                      {{ q.estimated_price | currency:'BRL':'symbol':'1.2-2' }}
+                      <div style="font-size: 0.72rem; color: var(--text-muted);">~{{ q.estimated_hours }}h</div>
+                    </td>
+                    <td>
+                      <select class="select" style="min-width: 195px; padding: 7px 10px; font-size: 0.82rem;" [ngModel]="q.status" (ngModelChange)="changeQuoteStatus(q.quote_code, $event)">
+                        @for (s of quoteStatuses; track s) {
+                          <option [value]="s">{{ s }}</option>
+                        }
+                      </select>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      }
+    }
+  </div>
+</section>

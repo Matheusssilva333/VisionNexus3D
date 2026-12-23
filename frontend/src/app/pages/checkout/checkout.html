@@ -1,0 +1,192 @@
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">Finalizar Encomenda · Validação DF Obrigatória</div>
+        <h1 class="section-title">Checkout Brasília</h1>
+        <p class="section-sub">
+          Pedidos aceitos exclusivamente para Brasília – DF (CEPs 70000-000 a 72799-999 e 73000-000 a 73699-999).
+        </p>
+      </div>
+    </div>
+
+    @if (completedOrder(); as order) {
+      <div class="panel-elevated" style="max-width: 760px; margin: 0 auto;">
+        <span class="badge badge-green" style="margin-bottom: 12px;">Pedido Confirmado no Sistema</span>
+        <h2 style="font-size: 1.85rem; margin-bottom: 8px;">Obrigado, {{ order.customer_name }}!</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 20px;">
+          Seu pedido entrou na fila de produção de <strong>Rafael Nascimento</strong> em Brasília.
+        </p>
+
+        <div class="panel" style="background: var(--surface-inset); margin-bottom: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px;">
+          <div>
+            <div class="mono" style="font-size: 0.72rem; color: var(--text-muted);">CÓDIGO DO PEDIDO</div>
+            <div class="mono" style="font-size: 1.6rem; font-weight: 700; color: var(--accent);">{{ order.order_code }}</div>
+          </div>
+          <div>
+            <div class="mono" style="font-size: 0.72rem; color: var(--text-muted);">PAGAMENTO</div>
+            <div style="font-size: 1.05rem; font-weight: 600;">{{ order.payment_method }}</div>
+          </div>
+          <div>
+            <div class="mono" style="font-size: 0.72rem; color: var(--text-muted);">TOTAL</div>
+            <div class="mono" style="font-size: 1.35rem; font-weight: 700;">{{ order.total | currency:'BRL':'symbol':'1.2-2' }}</div>
+          </div>
+        </div>
+
+        <div style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 18px;">
+          <div><strong style="color: var(--text);">Destino:</strong> {{ order.address_line }} {{ order.complement ? '— ' + order.complement : '' }}</div>
+          <div><strong style="color: var(--text);">Região:</strong> {{ order.region_name }} · CEP {{ order.cep }}</div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <a routerLink="/rastrear" [queryParams]="{ code: order.order_code }" class="btn btn-primary">Rastrear Pedido</a>
+          <a routerLink="/" class="btn btn-secondary">Voltar à Loja</a>
+        </div>
+      </div>
+    } @else if (cart.items().length === 0) {
+      <div class="panel" style="text-align: center; padding: 54px;">
+        <h3 style="margin-bottom: 8px;">Seu carrinho está vazio</h3>
+        <p style="color: var(--text-secondary); margin-bottom: 20px;">
+          Adicione peças autorais do catálogo ou solicite uma impressão sob medida.
+        </p>
+        <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+          <a routerLink="/" class="btn btn-primary">Explorar Catálogo</a>
+          <a routerLink="/sob-medida" class="btn btn-secondary">Encomendar Sob Medida</a>
+        </div>
+      </div>
+    } @else {
+      <div class="split-layout">
+        <form class="panel-elevated" style="display: flex; flex-direction: column; gap: 18px;" (ngSubmit)="submitOrder()">
+          <h3 style="font-size: 1.15rem;">1. Dados do Comprador</h3>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="cName">Nome completo *</label>
+              <input id="cName" class="input" name="customerName" [(ngModel)]="customerName" placeholder="Ex.: Mariana Alves" required />
+            </div>
+            <div class="field">
+              <label for="cPhone">WhatsApp (DDD 61) *</label>
+              <input id="cPhone" class="input" name="customerPhone" [(ngModel)]="customerPhone" placeholder="(61) 99999-9999" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cEmail">E-mail para confirmação *</label>
+            <input id="cEmail" type="email" class="input" name="customerEmail" [(ngModel)]="customerEmail" placeholder="voce@exemplo.com" required />
+          </div>
+
+          <h3 style="font-size: 1.15rem; padding-top: 8px; border-top: 1px solid var(--border);">2. Entrega Exclusiva em Brasília – DF</h3>
+
+          <div class="form-grid-2" style="align-items: end;">
+            <div class="field">
+              <label for="cCep">CEP de Brasília – DF *</label>
+              <input id="cCep" class="input mono" name="cep" [(ngModel)]="cep" (blur)="onCepBlur()" placeholder="70750-510" maxlength="9" required />
+            </div>
+            <button type="button" class="btn btn-secondary" (click)="checkCep()" [disabled]="checkingCep()">
+              {{ checkingCep() ? 'Validando...' : 'Validar CEP DF' }}
+            </button>
+          </div>
+
+          @if (cepStatus(); as status) {
+            <div class="alert" [class.alert-success]="status.valid" [class.alert-error]="!status.valid">
+              <span>{{ status.message }}</span>
+            </div>
+          }
+
+          <div class="field">
+            <label for="cRegion">Região Administrativa / Retirada *</label>
+            <select id="cRegion" class="select" name="regionId" [(ngModel)]="regionId">
+              @for (r of regions(); track r.id) {
+                <option [value]="r.id">
+                  {{ r.name }} — {{ r.fee === 0 ? 'Grátis' : (r.fee | currency:'BRL':'symbol':'1.2-2') }}
+                </option>
+              }
+            </select>
+          </div>
+
+          @if (regionId !== 'retirada') {
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="cAddress">Quadra / Rua / Endereço *</label>
+                <input id="cAddress" class="input" name="addressLine" [(ngModel)]="addressLine" placeholder="Ex.: SQN 210 Bloco A" required />
+              </div>
+              <div class="field">
+                <label for="cComp">Complemento / Bloco / Apto</label>
+                <input id="cComp" class="input" name="complement" [(ngModel)]="complement" placeholder="Ex.: Apto 302" />
+              </div>
+            </div>
+          }
+
+          <h3 style="font-size: 1.15rem; padding-top: 8px; border-top: 1px solid var(--border);">3. Pagamento</h3>
+
+          <div class="form-grid-3">
+            <button type="button" class="panel" style="text-align: left; padding: 14px; cursor: pointer;" [style.border-color]="paymentMethod === 'Pix' ? 'var(--accent)' : 'var(--border)'" (click)="paymentMethod = 'Pix'">
+              <div style="font-weight: 700; margin-bottom: 2px;">Pix</div>
+              <div class="mono" style="font-size: 0.72rem; color: #86efac;">5% de desconto</div>
+            </button>
+            <button type="button" class="panel" style="text-align: left; padding: 14px; cursor: pointer;" [style.border-color]="paymentMethod === 'Cartão na Entrega' ? 'var(--accent)' : 'var(--border)'" (click)="paymentMethod = 'Cartão na Entrega'">
+              <div style="font-weight: 700; margin-bottom: 2px;">Cartão</div>
+              <div style="font-size: 0.74rem; color: var(--text-muted);">Na entrega DF</div>
+            </button>
+            <button type="button" class="panel" style="text-align: left; padding: 14px; cursor: pointer;" [style.border-color]="paymentMethod === 'Transferência / Dinheiro' ? 'var(--accent)' : 'var(--border)'" (click)="paymentMethod = 'Transferência / Dinheiro'">
+              <div style="font-weight: 700; margin-bottom: 2px;">Dinheiro</div>
+              <div style="font-size: 0.74rem; color: var(--text-muted);">Na retirada / entrega</div>
+            </button>
+          </div>
+
+          <div class="field">
+            <label for="cNotes">Observações para Rafael Nascimento (opcional)</label>
+            <textarea id="cNotes" class="textarea" name="notes" [(ngModel)]="notes" placeholder="Ex.: Preferência de horário para entrega, embalagem para presente..."></textarea>
+          </div>
+
+          @if (error()) {
+            <div class="alert alert-error">{{ error() }}</div>
+          }
+
+          <button type="submit" class="btn btn-primary btn-lg" [disabled]="submitting()">
+            {{ submitting() ? 'Registrando pedido...' : 'Confirmar Encomenda em Brasília' }}
+          </button>
+        </form>
+
+        <!-- Summary -->
+        <aside class="panel-elevated" style="position: sticky; top: 96px; display: flex; flex-direction: column; gap: 14px;">
+          <h3 style="font-size: 1.12rem;">Resumo do Pedido</h3>
+
+          @for (item of cart.items(); track item.product.id + '-' + item.color.name) {
+            <div style="display: flex; justify-content: space-between; gap: 10px; font-size: 0.88rem; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+              <div>
+                <div style="font-weight: 600;">{{ item.product.name }}</div>
+                <div style="font-size: 0.76rem; color: var(--text-muted);">{{ item.color.name }} · {{ item.quantity }}×</div>
+              </div>
+              <div class="mono" style="white-space: nowrap;">
+                {{ item.product.price * item.quantity | currency:'BRL':'symbol':'1.2-2' }}
+              </div>
+            </div>
+          }
+
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <span class="mono">{{ cart.subtotal() | currency:'BRL':'symbol':'1.2-2' }}</span>
+          </div>
+          @if (discount() > 0) {
+            <div class="summary-row" style="color: #86efac;">
+              <span>Desconto Pix (5%)</span>
+              <span class="mono">− {{ discount() | currency:'BRL':'symbol':'1.2-2' }}</span>
+            </div>
+          }
+          <div class="summary-row">
+            <span>Entrega DF</span>
+            <span class="mono">{{ shippingFee() === 0 ? 'Grátis' : (shippingFee() | currency:'BRL':'symbol':'1.2-2') }}</span>
+          </div>
+          @if (selectedRegion(); as reg) {
+            <div style="font-size: 0.76rem; color: var(--text-muted);">Prazo logístico: {{ reg.eta }}</div>
+          }
+          <div class="summary-row total">
+            <span>Total</span>
+            <span>{{ finalTotal() | currency:'BRL':'symbol':'1.2-2' }}</span>
+          </div>
+        </aside>
+      </div>
+    }
+  </div>
+</section>

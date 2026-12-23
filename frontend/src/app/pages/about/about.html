@@ -1,0 +1,100 @@
+<section class="section">
+  <div class="container">
+    <div class="hero-grid" style="margin-bottom: 56px;">
+      <div>
+        <div class="section-eyebrow">O Fabricante · Produção Independente</div>
+        <h1 class="section-title" style="font-size: clamp(2rem, 3.8vw, 3rem); margin-bottom: 16px;">
+          Rafael Nascimento &amp; o Ateliê Vision Nexus 3D
+        </h1>
+        <p style="color: var(--text-secondary); font-size: 1rem; margin-bottom: 14px;">
+          Fundada em Brasília como um estúdio independente de manufatura aditiva, a <strong>Vision Nexus 3D</strong>
+          nasce da obsessão por acabamento limpo, tolerância dimensional confiável e design funcional — sem produção em massa
+          impessoal e sem intermediários.
+        </p>
+        <p style="color: var(--text-secondary); font-size: 0.96rem; margin-bottom: 24px;">
+          Cada pedido — seja uma luminária paramétrica, uma maquete arquitetônica ou uma peça mecânica de reposição — é
+          fatiado, calibrado, inspecionado com paquímetro e embalado pessoalmente por Rafael antes de sair para entrega
+          ou retirada em Brasília.
+        </p>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <a routerLink="/" class="btn btn-primary">Ver Catálogo</a>
+          <a routerLink="/sob-medida" class="btn btn-secondary">Solicitar Orçamento</a>
+        </div>
+      </div>
+
+      <div class="hero-media">
+        <img src="/images/maquete-brasilia.jpg" alt="Maquete arquitetônica de Brasília em resina 8K produzida por Rafael Nascimento" />
+        <div class="hero-media-scrim"></div>
+        <div class="hero-chip">
+          <div>
+            <div class="hero-chip-title">Identidade Brasiliense</div>
+            <div class="hero-chip-meta">Homenagem ao rigor modernista do DF</div>
+          </div>
+          <span class="badge badge-cyan">SLA 8K</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Process -->
+    <div style="margin-bottom: 56px;">
+      <div class="section-eyebrow">Processo Produtivo</div>
+      <h2 class="section-title" style="margin-bottom: 24px;">Do arquivo digital à peça física</h2>
+      <div class="product-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+        <div class="panel">
+          <div class="mono" style="color: var(--accent); font-size: 0.8rem; margin-bottom: 8px;">01 / CAD &amp; MALHA</div>
+          <h3 style="font-size: 1.05rem; margin-bottom: 6px;">Análise Técnica</h3>
+          <p style="font-size: 0.86rem; color: var(--text-secondary);">Verificação de espessura de parede, orientação de esforços mecânicos e necessidade de suportes.</p>
+        </div>
+        <div class="panel">
+          <div class="mono" style="color: var(--accent); font-size: 0.8rem; margin-bottom: 8px;">02 / FATIAMENTO</div>
+          <h3 style="font-size: 1.05rem; margin-bottom: 6px;">Setup de Engenharia</h3>
+          <p style="font-size: 0.86rem; color: var(--text-secondary);">Escolha de bico, altura de camada (0.035 a 0.20 mm), preenchimento giroide e temperatura ideal do lote.</p>
+        </div>
+        <div class="panel">
+          <div class="mono" style="color: var(--accent); font-size: 0.8rem; margin-bottom: 8px;">03 / IMPRESSÃO</div>
+          <h3 style="font-size: 1.05rem; margin-bottom: 6px;">FDM CoreXY &amp; SLA 8K</h3>
+          <p style="font-size: 0.86rem; color: var(--text-secondary);">Cinemática fechada para ABS/PETG sem empenamento e resina 8K curada em câmara UV controlada.</p>
+        </div>
+        <div class="panel">
+          <div class="mono" style="color: var(--accent); font-size: 0.8rem; margin-bottom: 8px;">04 / EXPEDIÇÃO DF</div>
+          <h3 style="font-size: 1.05rem; margin-bottom: 6px;">Inspeção &amp; Entrega</h3>
+          <p style="font-size: 0.86rem; color: var(--text-secondary);">Remoção limpa de suportes, checagem dimensional e envio próprio para todas as RAs de Brasília.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- DF Coverage Table -->
+    <div class="panel-elevated">
+      <div class="section-header" style="margin-bottom: 18px;">
+        <div>
+          <div class="section-eyebrow">Logística Local · Sem Envio Interestadual</div>
+          <h2 class="section-title" style="font-size: 1.65rem;">Regiões Atendidas em Brasília – DF</h2>
+        </div>
+        <span class="badge badge-accent">CEPs 70000–72799 / 73000–73699</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="vn-table">
+          <thead>
+            <tr>
+              <th>Região Administrativa</th>
+              <th>Zona</th>
+              <th>Taxa de Entrega</th>
+              <th>Previsão após Produção</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of regions(); track r.id) {
+              <tr>
+                <td><strong>{{ r.name }}</strong></td>
+                <td><span class="badge">{{ r.zone }}</span></td>
+                <td class="mono">{{ r.fee === 0 ? 'Grátis' : (r.fee | currency:'BRL':'symbol':'1.2-2') }}</td>
+                <td style="color: var(--text-secondary);">{{ r.eta }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>

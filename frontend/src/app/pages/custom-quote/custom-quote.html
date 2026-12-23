@@ -1,0 +1,191 @@
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">Encomenda Sob Medida · Brasília – DF</div>
+        <h1 class="section-title">Simulador & Orçamento 3D</h1>
+        <p class="section-sub">
+          Informe as dimensões aproximadas e o polímero desejado. Nossa API Flask calcula a estimativa inicial
+          e encaminha diretamente para análise técnica de Rafael Nascimento.
+        </p>
+      </div>
+    </div>
+
+    @if (createdQuote(); as q) {
+      <div class="panel-elevated" style="max-width: 720px; margin: 0 auto;">
+        <span class="badge badge-green" style="margin-bottom: 12px;">Protocolo Registrado</span>
+        <h2 style="font-size: 1.75rem; margin-bottom: 8px;">Solicitação enviada para Rafael Nascimento</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 20px;">
+          Guarde o código abaixo para acompanhar a análise técnica do seu projeto em Brasília.
+        </p>
+
+        <div class="panel" style="background: var(--surface-inset); margin-bottom: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px;">
+          <div>
+            <div class="mono" style="font-size: 0.72rem; color: var(--text-muted);">CÓDIGO DO ORÇAMENTO</div>
+            <div class="mono" style="font-size: 1.5rem; font-weight: 700; color: var(--accent);">{{ q.quote_code }}</div>
+          </div>
+          <div>
+            <div class="mono" style="font-size: 0.72rem; color: var(--text-muted);">ESTIMATIVA INICIAL</div>
+            <div class="mono" style="font-size: 1.35rem; font-weight: 700;">{{ q.estimated_price | currency:'BRL':'symbol':'1.2-2' }}</div>
+          </div>
+          <div>
+            <div class="mono" style="font-size: 0.72rem; color: var(--text-muted);">TEMPO DE IMPRESSÃO</div>
+            <div class="mono" style="font-size: 1.2rem; font-weight: 600;">~{{ q.estimated_hours }} h</div>
+          </div>
+        </div>
+
+        <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 22px;">
+          Projeto: <strong style="color: var(--text);">{{ q.project_title }}</strong> · {{ q.material }} ({{ q.color_name }}) ·
+          {{ q.dim_x }}×{{ q.dim_y }}×{{ q.dim_z }} mm · {{ q.quantity }} un. · {{ q.region_name }}
+        </p>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <a routerLink="/rastrear" [queryParams]="{ code: q.quote_code }" class="btn btn-primary">Acompanhar Protocolo</a>
+          <a routerLink="/" class="btn btn-secondary">Voltar ao Catálogo</a>
+        </div>
+      </div>
+    } @else {
+      <div class="split-layout">
+        <form class="panel-elevated" style="display: flex; flex-direction: column; gap: 18px;" (ngSubmit)="submit()">
+          <h3 style="font-size: 1.18rem;">1. Especificações da Peça</h3>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="projectTitle">Nome do projeto / peça *</label>
+              <input id="projectTitle" class="input" name="projectTitle" [(ngModel)]="projectTitle" placeholder="Ex.: Suporte parede para roteador" required />
+            </div>
+            <div class="field">
+              <label for="material">Material técnico *</label>
+              <select id="material" class="select" name="material" [(ngModel)]="material" (ngModelChange)="recalculate()">
+                @for (m of materials(); track m.code) {
+                  <option [value]="m.code">{{ m.label }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="dimX">Largura X (mm)</label>
+              <input id="dimX" type="number" min="5" max="350" class="input mono" name="dimX" [(ngModel)]="dimX" (ngModelChange)="recalculate()" />
+            </div>
+            <div class="field">
+              <label for="dimY">Profundidade Y (mm)</label>
+              <input id="dimY" type="number" min="5" max="350" class="input mono" name="dimY" [(ngModel)]="dimY" (ngModelChange)="recalculate()" />
+            </div>
+            <div class="field">
+              <label for="dimZ">Altura Z (mm)</label>
+              <input id="dimZ" type="number" min="5" max="350" class="input mono" name="dimZ" [(ngModel)]="dimZ" (ngModelChange)="recalculate()" />
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="infillPct">Preenchimento ({{ infillPct }}%)</label>
+              <input id="infillPct" type="range" min="10" max="100" step="5" name="infillPct" [(ngModel)]="infillPct" (ngModelChange)="recalculate()" style="accent-color: #ff6b2b; margin-top: 8px;" />
+            </div>
+            <div class="field">
+              <label for="colorName">Cor / Acabamento</label>
+              <select id="colorName" class="select" name="colorName" [(ngModel)]="colorName">
+                <option value="Preto Fosco">Preto Fosco</option>
+                <option value="Grafite Técnico">Grafite Técnico</option>
+                <option value="Branco Quartzo">Branco Quartzo</option>
+                <option value="Laranja Laser">Laranja Laser</option>
+                <option value="Cinza Resina 8K">Cinza Resina 8K</option>
+                <option value="Terracota Cerrado">Terracota Cerrado</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="quantity">Quantidade</label>
+              <input id="quantity" type="number" min="1" max="100" class="input mono" name="quantity" [(ngModel)]="quantity" (ngModelChange)="recalculate()" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="modelFile">Referência de arquivo 3D (opcional: .stl, .obj, .3mf, .step)</label>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <input id="modelFile" type="file" accept=".stl,.obj,.3mf,.step,.stp" (change)="onFileSelected($event)" class="input" style="max-width: 340px; padding: 7px 10px;" />
+              @if (fileName) {
+                <span class="badge badge-cyan">{{ fileName }} ({{ fileSizeKb }} KB)</span>
+                <button type="button" class="btn btn-ghost btn-sm" (click)="clearFile()">Remover</button>
+              }
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="description">Descrição funcional, link do modelo ou exigências mecânicas *</label>
+            <textarea id="description" class="textarea" name="description" [(ngModel)]="description" placeholder="Descreva esforço mecânico, exposição ao sol/calor, tolerância de encaixe ou link do Thingiverse/Printables..."></textarea>
+          </div>
+
+          <h3 style="font-size: 1.18rem; padding-top: 8px; border-top: 1px solid var(--border);">2. Seus Dados (Exclusivo Brasília – DF)</h3>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="qName">Nome completo *</label>
+              <input id="qName" class="input" name="customerName" [(ngModel)]="customerName" placeholder="Seu nome" required />
+            </div>
+            <div class="field">
+              <label for="qPhone">WhatsApp (DDD 61) *</label>
+              <input id="qPhone" class="input" name="customerPhone" [(ngModel)]="customerPhone" placeholder="(61) 99999-9999" required />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="qEmail">E-mail *</label>
+              <input id="qEmail" type="email" class="input" name="customerEmail" [(ngModel)]="customerEmail" placeholder="voce@exemplo.com" required />
+            </div>
+            <div class="field">
+              <label for="qRegion">Região Administrativa (Brasília – DF) *</label>
+              <select id="qRegion" class="select" name="regionId" [(ngModel)]="regionId">
+                @for (r of regions(); track r.id) {
+                  <option [value]="r.id">{{ r.name }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          @if (error()) {
+            <div class="alert alert-error">{{ error() }}</div>
+          }
+
+          <button type="submit" class="btn btn-primary btn-lg" [disabled]="submitting()">
+            {{ submitting() ? 'Registrando protocolo...' : 'Solicitar Orçamento Técnico' }}
+          </button>
+        </form>
+
+        <!-- Estimate Card -->
+        <aside class="panel-elevated" style="position: sticky; top: 96px; display: flex; flex-direction: column; gap: 16px;">
+          <div class="mono" style="font-size: 0.72rem; color: var(--accent); text-transform: uppercase;">Estimativa Preliminar</div>
+          @if (estimate(); as est) {
+            <div class="mono" style="font-size: 2.15rem; font-weight: 700;">
+              {{ est.estimated_price | currency:'BRL':'symbol':'1.2-2' }}
+            </div>
+            <div class="summary-row">
+              <span>Tempo estimado de máquina</span>
+              <strong class="mono" style="color: var(--text);">~{{ est.estimated_hours }} h</strong>
+            </div>
+            <div class="summary-row">
+              <span>Material selecionado</span>
+              <strong style="color: var(--text);">{{ material }}</strong>
+            </div>
+            <div class="summary-row">
+              <span>Envelope dimensional</span>
+              <strong class="mono" style="color: var(--text);">{{ dimX }}×{{ dimY }}×{{ dimZ }} mm</strong>
+            </div>
+            <div class="summary-row">
+              <span>Preenchimento / Qtd.</span>
+              <strong class="mono" style="color: var(--text);">{{ infillPct }}% · {{ quantity }} un.</strong>
+            </div>
+            <div class="alert alert-info" style="font-size: 0.82rem;">
+              <span>{{ est.note }} Descontos progressivos aplicados automaticamente a partir de 3 e 5 unidades.</span>
+            </div>
+          }
+          <div style="border-top: 1px solid var(--border); padding-top: 14px; font-size: 0.82rem; color: var(--text-muted);">
+            <strong style="color: var(--text-secondary);">Restrição geográfica:</strong> atendemos exclusivamente encomendas com retirada ou entrega em Brasília – DF.
+          </div>
+        </aside>
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,136 @@
+<section class="section">
+  <div class="container" style="max-width: 920px;">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">Acompanhamento de Produção</div>
+        <h1 class="section-title">Rastrear Pedido ou Orçamento</h1>
+        <p class="section-sub">
+          Consulte em tempo real o estágio da sua impressão 3D na fila do ateliê Vision Nexus 3D em Brasília.
+        </p>
+      </div>
+    </div>
+
+    <div class="panel-elevated" style="margin-bottom: 24px;">
+      <form style="display: flex; flex-wrap: wrap; gap: 12px;" (ngSubmit)="lookup()">
+        <input
+          class="input mono"
+          style="flex: 1; min-width: 240px; text-transform: uppercase;"
+          name="code"
+          [(ngModel)]="code"
+          placeholder="Ex.: VN-2026-DEMO ou COT-2026-XXXX"
+        />
+        <button type="submit" class="btn btn-primary" [disabled]="loading()">
+          {{ loading() ? 'Buscando...' : 'Consultar' }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="useDemo()">
+          Testar Exemplo
+        </button>
+      </form>
+    </div>
+
+    @if (error()) {
+      <div class="alert alert-error">{{ error() }}</div>
+    }
+
+    @if (orderResult(); as res) {
+      <div class="panel-elevated">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 16px; margin-bottom: 18px;">
+          <div>
+            <div class="mono" style="font-size: 0.72rem; color: var(--text-muted);">PEDIDO CONFIRMADO</div>
+            <h2 class="mono" style="font-size: 1.7rem; color: var(--accent);">{{ res.order.order_code }}</h2>
+            <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">
+              {{ res.order.customer_name }} · {{ res.order.region_name }} (CEP {{ res.order.cep }})
+            </p>
+          </div>
+          <span class="badge badge-accent" style="font-size: 0.82rem; padding: 6px 14px;">{{ res.order.status }}</span>
+        </div>
+
+        <div class="stepper">
+          @for (step of res.statuses; track step; let i = $index) {
+            <div
+              class="step-node"
+              [class.done]="i < res.order.status_index"
+              [class.current]="i === res.order.status_index"
+            >
+              <div class="step-num">0{{ i + 1 }}</div>
+              <div class="step-label">{{ step }}</div>
+            </div>
+          }
+        </div>
+
+        <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); gap: 20px;">
+          <div>
+            <div class="mono" style="font-size: 0.72rem; color: var(--text-muted); margin-bottom: 8px;">ITENS EM PRODUÇÃO</div>
+            @for (item of res.order.items; track item.product_id + '-' + item.color) {
+              <div style="display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.9rem;">
+                <div>
+                  <strong>{{ item.name }}</strong>
+                  <div style="font-size: 0.78rem; color: var(--text-muted);">{{ item.color }} · {{ item.quantity }}×</div>
+                </div>
+                <span class="mono">{{ item.line_total | currency:'BRL':'symbol':'1.2-2' }}</span>
+              </div>
+            }
+          </div>
+          <div class="panel" style="background: var(--surface-inset); display: flex; flex-direction: column; gap: 8px;">
+            <div class="summary-row">
+              <span>Pagamento</span>
+              <strong>{{ res.order.payment_method }}</strong>
+            </div>
+            <div class="summary-row">
+              <span>Entrega DF</span>
+              <span class="mono">{{ res.order.shipping_fee === 0 ? 'Grátis' : (res.order.shipping_fee | currency:'BRL':'symbol':'1.2-2') }}</span>
+            </div>
+            <div class="summary-row total">
+              <span>Total</span>
+              <span>{{ res.order.total | currency:'BRL':'symbol':'1.2-2' }}</span>
+            </div>
+            <div style="font-size: 0.76rem; color: var(--text-muted); margin-top: 6px;">
+              Atualizado em {{ res.order.updated_at | date:'dd/MM/yyyy HH:mm' }}
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+
+    @if (quoteResult(); as q) {
+      <div class="panel-elevated">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 16px; margin-bottom: 16px;">
+          <div>
+            <div class="mono" style="font-size: 0.72rem; color: var(--text-muted);">ORÇAMENTO SOB MEDIDA</div>
+            <h2 class="mono" style="font-size: 1.7rem; color: var(--accent);">{{ q.quote_code }}</h2>
+            <p style="font-size: 0.95rem; font-weight: 600; margin-top: 4px;">{{ q.project_title }}</p>
+          </div>
+          <span class="badge badge-cyan" style="font-size: 0.82rem; padding: 6px 14px;">{{ q.status }}</span>
+        </div>
+
+        <div class="spec-table" style="margin-bottom: 16px;">
+          <div>
+            <div class="spec-cell-label">Cliente</div>
+            <div class="spec-cell-val">{{ q.customer_name }}</div>
+          </div>
+          <div>
+            <div class="spec-cell-label">Região Brasília</div>
+            <div class="spec-cell-val">{{ q.region_name }}</div>
+          </div>
+          <div>
+            <div class="spec-cell-label">Material / Cor</div>
+            <div class="spec-cell-val">{{ q.material }} · {{ q.color_name }}</div>
+          </div>
+          <div>
+            <div class="spec-cell-label">Dimensões / Qtd.</div>
+            <div class="spec-cell-val mono">{{ q.dim_x }}×{{ q.dim_y }}×{{ q.dim_z }} mm ({{ q.quantity }} un.)</div>
+          </div>
+          <div>
+            <div class="spec-cell-label">Estimativa Preliminar</div>
+            <div class="spec-cell-val mono">{{ q.estimated_price | currency:'BRL':'symbol':'1.2-2' }}</div>
+          </div>
+          <div>
+            <div class="spec-cell-label">Tempo Estimado</div>
+            <div class="spec-cell-val mono">~{{ q.estimated_hours }} h</div>
+          </div>
+        </div>
+        <p style="font-size: 0.88rem; color: var(--text-secondary);">{{ q.description }}</p>
+      </div>
+    }
+  </div>
+</section>

@@ -12,7 +12,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = Path(os.environ.get("VISION_NEXUS_DB", str(BASE_DIR / "vision_nexus.db")))
+DEFAULT_DB = "/tmp/vision_nexus.db" if os.environ.get("VERCEL") else str(BASE_DIR / "vision_nexus.db")
+DB_PATH = Path(os.environ.get("VISION_NEXUS_DB", DEFAULT_DB))
 
 # Official Brasília / Distrito Federal Administrative Regions & Delivery Zones
 BRASILIA_REGIONS = [
